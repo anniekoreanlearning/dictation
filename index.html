@@ -84,6 +84,7 @@ input.box:focus{background:var(--tint);border-bottom-color:var(--pinkd)}
 .w.bad .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--mute)}
 .w.bad .t.none{text-decoration:none;font-size:13px}
 .w.bad .fix{font:400 27px/1 'Nanum Pen Script',cursive;color:var(--red)}
+.chk{min-height:34px;font-size:14px;padding:0 10px;align-self:center}
 .tag{font:500 13px/1.2 var(--sans);color:var(--red);margin-top:3px}
 .orig{margin:8px 0 0;color:var(--mute);font:15px/1.5 var(--ko)}
 .pfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
@@ -126,7 +127,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">받</span><div><h1>받아쓰기 練習本</h1><p class="sub">聽一句、寫一句，整篇寫完再一起改</p></div></div>
+  <div class="brand"><span class="logo">받</span><div><h1>받아쓰기 練習本</h1><p class="sub">聽一句、寫一句，每句寫完馬上改</p></div></div>
   <nav class="tabs">
     <button data-act="tab" data-tab="practice" class="on">練習</button>
     <button data-act="tab" data-tab="review">複習 <b id="revCount"></b></button>
@@ -234,7 +235,7 @@ const nil=s=>s==='∅'?'（無）':s;
 const pairsText=ps=>(ps||[]).map(p=>`${p.kind} ${nil(p.from)}→${nil(p.to)}`).join('；');
 const HINT={'받침':'收尾子音寫錯、漏寫或多寫','初聲子音':'開頭子音，例如平音／激音／硬音','母音':'例如 ㅐ／ㅔ、ㅓ／ㅗ','조사':'助詞寫錯或漏掉','整詞錯':'聽成別的詞，或字數不同','沒寫':'格子留空'};
 
-const blank=()=>({articles:[],sessions:[],review:{},reviewLog:[],drafts:{},exported:{}});
+const blank=()=>({articles:[],sessions:[],review:{},reviewLog:[],drafts:{},checked:{},exported:{}});
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.articles))return Object.assign(blank(),d)}catch(e){}return blank()}
 let db=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('存檔失敗：這個瀏覽器不能使用本機儲存')}}
@@ -325,11 +326,11 @@ function renderPractice(v){
     const ws=a.sentences.reduce((n,s)=>n+words(s).length,0);
     const tk=a.times.filter((t,i)=>i===0||t!=null).length;
     const last=db.sessions.filter(s=>s.articleId===a.id).pop();
-    const dn=(db.drafts[a.id]||[]).flat().filter(x=>norm(x)).length;
+    const dn=(db.drafts[a.id]||[]).flat().filter(x=>norm(x)).length,dc=Object.keys(db.checked[a.id]||{}).length;
     return`<article class="card"><h3>${esc(a.title)}</h3>
       <p class="meta">${a.sentences.length} 句 · ${ws} 詞 · 已記錄 ${tk}/${a.sentences.length} 句的時間點</p>
       <p class="meta">${last?`上次練習 ${esc(last.date)}，正確率 ${pct(last.items.filter(i=>i.ok).length,last.items.length)}`:'還沒練習過'}</p>
-      <div class="row"><button class="primary" data-act="write" data-id="${esc(a.id)}">${dn?`繼續寫（已寫 ${dn} 詞）`:'開始聽寫'}</button>
+      <div class="row"><button class="primary" data-act="write" data-id="${esc(a.id)}">${dc?`繼續寫（已改 ${dc} 句）`:dn?`繼續寫（已寫 ${dn} 詞）`:'開始聽寫'}</button>
       <button data-act="edit" data-id="${esc(a.id)}">編輯</button><button class="ghost" data-act="del" data-id="${esc(a.id)}">刪除</button></div></article>`}).join('');
   v.innerHTML=`<div class="vhead"><div><h2>文章</h2><p class="meta">貼上 YouTube 網址和正確文本，就能開始聽寫。</p></div><button class="primary" data-act="new">＋ 新增文章</button></div>
   ${db.articles.length?`<div class="cards">${cards}</div>`:`<div class="empty"><h3 style="margin:0">還沒有文章</h3><ol>
@@ -360,7 +361,7 @@ function renderEdit(v){
     if(!vid)return $('#fE').textContent='看不出這是 YouTube 網址，請貼上影片頁面的完整網址。';
     if(!ss.length)return $('#fE').textContent='請貼上韓文文本。';
     if(a){const changed=a.text!==x||a.vid!==vid;Object.assign(a,{title:t,url:u,vid,text:x});
-      if(changed){a.sentences=ss;a.times=ss.map(()=>null);delete db.drafts[a.id];removeReview(a.id)}}
+      if(changed){a.sentences=ss;a.times=ss.map(()=>null);delete db.drafts[a.id];delete db.checked[a.id];removeReview(a.id)}}
     else db.articles.push({id:uid(),title:t,url:u,vid,text:x,sentences:ss,times:ss.map(()=>null),created:Date.now()});
     save();go('library');toast('已儲存');
   };
@@ -371,15 +372,37 @@ function renderWrite(v){
   const a=art(ui.id);if(!a)return go('library');
   ctx.a=a;if(ctx.si>=a.sentences.length)ctx.si=0;cue(a.vid);
   const d=db.drafts[a.id]||[];const total=a.sentences.reduce((n,s)=>n+words(s).length,0);
-  v.innerHTML=`<div class="paper"><div class="phead"><div><h2>${esc(a.title)}</h2><p class="meta">${a.sentences.length} 句 · ${total} 詞 · 一個格子一個詞，打完按空白鍵跳下一格，Enter 跳到下一句</p></div><button data-act="lib">回文章列表</button></div>
-  <ol class="sents">${a.sentences.map((s,si)=>`<li class="sent" data-si="${si}"><button class="ts" data-live data-act="seg" data-si="${si}" title="播放這句"></button><div class="boxes">${words(s).map((w,wi)=>boxHTML(si,wi,d[si]?.[wi])).join('')}</div></li>`).join('')}</ol>
-  <div class="pfoot"><span id="fill"></span><button id="submitB" class="primary" data-act="submit">送出批改</button></div></div>`;
+  v.innerHTML=`<div class="paper"><div class="phead"><div><h2>${esc(a.title)}</h2><p class="meta">${a.sentences.length} 句 · ${total} 詞 · 一個格子一個詞，打完按空白鍵跳下一格；一句寫完按 Enter，馬上批改這句</p></div><button data-act="lib">回文章列表</button></div>
+  <ol class="sents">${a.sentences.map((s,si)=>sentHTML(a,si)).join('')}</ol>
+  <div class="pfoot"><span id="fill"></span><button id="submitB" data-act="submit">結束，剩下的句子一起批改</button></div></div>`;
   v.querySelectorAll('input.box').forEach(grow);refreshTs();updateFill();markCur();
   const first=[...v.querySelectorAll('input.box')].find(b=>!b.value)||v.querySelector('input.box');
   setTimeout(()=>first&&first.focus({preventScroll:false}),0);
 }
+function sentHTML(a,si){
+  const d=db.drafts[a.id]||[],chk=(db.checked[a.id]||{})[si];
+  return`<li class="sent${chk?' done':''}" data-si="${si}"><button class="ts" data-live data-act="seg" data-si="${si}" title="播放這句"></button>${chk?
+    `<div><div class="boxes">${chk.map(wordHTML).join('')}</div><p class="orig">${esc(a.sentences[si])}</p></div>`:
+    `<div class="boxes">${words(a.sentences[si]).map((w,wi)=>boxHTML(si,wi,d[si]?.[wi])).join('')}<button class="chk" data-act="checkSent" data-si="${si}">檢查這句 <kbd>Enter</kbd></button></div>`}</li>`;
+}
+function checkSent(si,silent){
+  const a=ctx.a;if(!a)return;const ch=db.checked[a.id]||(db.checked[a.id]={});if(ch[si])return;
+  const bs=[...document.querySelectorAll(`#v-practice input.box[data-si="${si}"]`)];
+  const d=(db.drafts[a.id]||[])[si]||[];
+  const ans=words(a.sentences[si]).map((w,wi)=>bs[wi]?bs[wi].value:(d[wi]||''));
+  ch[si]=grade([a.sentences[si]],[ans]).map(it=>({...it,si}));
+  if(silent)return;
+  save();
+  const li=document.querySelector(`#v-practice .sent[data-si="${si}"]`);
+  if(li){li.outerHTML=sentHTML(a,si);refreshTs();markCur()}
+  updateFill();
+  if(Object.keys(ch).length>=a.sentences.length){finish();return}
+  const all=[...document.querySelectorAll('#v-practice input.box')];
+  const nx=all.find(b=>+b.dataset.si>si)||all[0];if(nx)nx.focus();
+}
 function grow(el){el.style.width=Math.max(5.5,[...el.value].length*1.08+1.4)+'em'}
-function updateFill(){const f=$('#fill');if(!f)return;const bs=[...document.querySelectorAll('#v-practice input.box')];f.textContent=`已寫 ${bs.filter(b=>norm(b.value)).length} / ${bs.length} 詞`}
+function updateFill(){const f=$('#fill');if(!f||!ctx.a)return;const ch=Object.values(db.checked[ctx.a.id]||{}).flat(),o=ch.filter(i=>i.ok).length;
+  f.textContent=`已批改 ${Object.keys(db.checked[ctx.a.id]||{}).length} / ${ctx.a.sentences.length} 句`+(ch.length?` · 目前 ${o}/${ch.length} 詞正確（${pct(o,ch.length)}）`:'')}
 function draftSet(el){
   if(tab!=='practice'||ui.mode!=='write'||!ctx.a)return;
   const d=db.drafts[ctx.a.id]||(db.drafts[ctx.a.id]=[]);const si=+el.dataset.si,wi=+el.dataset.wi;
@@ -396,15 +419,19 @@ function boxInput(el){
 }
 function submit(){
   const a=ctx.a;if(!a)return;
-  const ans=[];document.querySelectorAll('#v-practice input.box').forEach(b=>{(ans[+b.dataset.si]||(ans[+b.dataset.si]=[]))[+b.dataset.wi]=b.value});
-  const empty=ans.flat().filter(x=>!norm(x)).length;
-  if(empty&&!confirm(`還有 ${empty} 格沒寫，要直接送出批改嗎？`))return;
-  const items=grade(a.sentences,ans);
+  const empty=[...document.querySelectorAll('#v-practice input.box')].filter(b=>!norm(b.value)).length;
+  if(empty&&!confirm(`還有 ${empty} 格沒寫，要直接結束並批改剩下的句子嗎？`))return;
+  finish();
+}
+function finish(){
+  const a=ctx.a;if(!a)return;
+  a.sentences.forEach((s,si)=>checkSent(si,true));
+  const ch=db.checked[a.id];const items=a.sentences.flatMap((s,si)=>ch[si]);
   const s={id:uid(),articleId:a.id,title:a.title,date:today(),at:Date.now(),sents:a.sentences.slice(),items};
   db.sessions.push(s);
   new Set(items.filter(i=>!i.ok).map(i=>i.si)).forEach(si=>{const k=a.id+':'+si;
     const r=db.review[k]||{aid:a.id,si,streak:0,wrong:0,added:Date.now()};r.wrong++;r.streak=0;db.review[k]=r});
-  delete db.drafts[a.id];save();if(ytReady)player.pauseVideo();
+  delete db.drafts[a.id];delete db.checked[a.id];save();if(ytReady)player.pauseVideo();
   go('result',{sessionId:s.id});
 }
 const wordHTML=it=>it.ok?`<span class="w ok"><span class="t">${esc(it.correct)}</span></span>`:
@@ -534,10 +561,11 @@ document.addEventListener('click',e=>{
     case'edit':go('edit',{editId:id});break;
     case'lib':go('library');break;
     case'write':ctx.si=0;go('write',{id});break;
-    case'again':delete db.drafts[id];save();ctx.si=0;go('write',{id});break;
-    case'del':if(confirm('確定要刪除這篇文章嗎？練習紀錄會保留，複習清單裡這篇的句子會移除。')){db.articles=db.articles.filter(a=>a.id!==id);delete db.drafts[id];removeReview(id);save();render()}break;
+    case'again':delete db.drafts[id];delete db.checked[id];save();ctx.si=0;go('write',{id});break;
+    case'del':if(confirm('確定要刪除這篇文章嗎？練習紀錄會保留，複習清單裡這篇的句子會移除。')){db.articles=db.articles.filter(a=>a.id!==id);delete db.drafts[id];delete db.checked[id];removeReview(id);save();render()}break;
     case'seg':ctx.si=+b.dataset.si;markCur();playSentence();break;
     case'submit':submit();break;
+    case'checkSent':checkSent(+b.dataset.si);break;
     case'rvStart':rvStart();break;
     case'rvCheck':rvCheck();break;
     case'rvNext':rvNext();break;
@@ -573,7 +601,7 @@ main.addEventListener('keydown',e=>{
   if(e.key==='Backspace'&&!el.value&&!e.isComposing){const p=sib(el,-1);if(p){e.preventDefault();p.focus();p.setSelectionRange(p.value.length,p.value.length)}}
   else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();
     if(tab==='review'){rvCheck();return}
-    const nx=document.querySelector(`#v-practice input.box[data-si="${+el.dataset.si+1}"]`);if(nx)nx.focus();else $('#submitB')?.focus()}
+    if(tab==='practice'&&ui.mode==='write')checkSent(+el.dataset.si)}
 });
 addEventListener('beforeunload',save);
 
