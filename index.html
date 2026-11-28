@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>받아쓰기 練習本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安靜、專心，像一本被老師改過的받아쓰기공책
+   IDEA: 韓國小學的받아쓰기筆記本：方格紙、紅筆圈改、分數畫圈
+   PICTURE: 練習頁本身，方格紙上一排排詞格；批改後出現紅圈與紅筆訂正
+   COLOUR and TYPE: 白紙＋粉紅方格 #F2B3D6、墨色、紅筆；Noto Sans TC/KR，訂正用 Nanum Pen Script
+   LAYOUT: 標題與頁籤在上，播放器固定在頂端，下方是筆記本頁面 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3f5,#141216);--paper:light-dark(#ffffff,#1d1a20);
+--grid:light-dark(rgba(242,179,214,.42),rgba(242,179,214,.09));
+--ink:light-dark(#22252b,#efe8ee);--mute:light-dark(#686c75,#a99fa9);
+--line:light-dark(#e7dfe4,#352f38);--pink:#F2B3D6;--pinkd:light-dark(#c2558f,#f2b3d6);
+--tint:light-dark(#fde7f2,#3a2433);--red:light-dark(#d9213a,#ff6f80);--field:light-dark(#fff,#241f27);
+--sans:'Noto Sans TC','Noto Sans KR',system-ui,sans-serif;--ko:'Noto Sans KR','Noto Sans TC',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:230px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{text-wrap:balance}
+button,.btn{font:500 15px/1 var(--sans);min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--pinkd)}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--pinkd);outline-offset:2px}
+.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ghost{background:transparent}
+kbd{font:500 13px/1 var(--sans);padding:3px 5px;border-radius:5px;background:var(--tint);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;padding:22px max(4vw,16px) 14px;max-width:1240px;margin:0 auto}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:52px;height:52px;flex:none;border-radius:12px;background:var(--pink);display:grid;place-items:center;font:700 26px var(--ko);color:#7a2150;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+h1{font:700 30px/1.05 var(--sans);margin:0}
+.sub{margin:5px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tabs b{background:var(--red);color:#fff;border-radius:999px;padding:3px 7px;font-size:13px}
+.tabs b:empty{display:none}
+.dock{position:sticky;top:0;z-index:20;background:var(--bg);border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;padding:12px max(4vw,16px)}
+.dock.hidden{height:0;padding:0;border:0;overflow:hidden;visibility:hidden}
+.player-wrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;border:0;border-radius:0;height:auto;white-space:normal;flex-direction:column;justify-content:center;text-align:center;line-height:1.5;color:#7a2150;background:repeating-linear-gradient(135deg,#f7cfe3 0 14px,#F2B3D6 14px 28px)}
+.cover small{font-weight:400;font-size:13px}
+.cover.off{display:none}
+.now{font:500 15px var(--sans);margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{min-height:36px;font-size:14px;padding:0 11px}
+.msg{color:var(--red);margin:8px 0 0;font-size:14px}.msg:empty{display:none}
+main{padding:20px max(4vw,16px) 70px;max-width:1240px;margin:0 auto}
+.view.hidden{display:none}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h2{font:700 24px/1.15 var(--sans);margin:0}
+.meta{color:var(--mute);margin:4px 0;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3,.panel h3{margin:0 0 8px;font:700 18px/1.3 var(--sans)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.empty{background:var(--paper);border:1px dashed var(--pinkd);border-radius:14px;padding:22px 24px}
+.empty ol{margin:8px 0 0;padding-left:1.3em}
+.backup{margin-top:28px;color:var(--mute)}.backup summary{cursor:pointer;font-weight:500}
+.form{display:grid;gap:14px;max-width:780px}
+.form label{display:grid;gap:6px;font-weight:500}
+.form input,.form textarea{font:16px/1.6 var(--sans);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.form textarea{font-family:var(--ko)}
+.prev{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.prev ol{margin:6px 0 0;padding-left:1.5em;font-family:var(--ko)}
+.err{color:var(--red);font-weight:500}
+.paper{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,34px);box-shadow:0 14px 30px -22px rgba(0,0,0,.35)}
+.phead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
+.sents{list-style:none;margin:0;padding:0}
+.sent{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start;padding:12px 8px;border-radius:10px}
+.sent.cur{background:color-mix(in srgb,var(--pink) 22%,transparent)}
+.ts{min-height:34px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums;justify-content:center;width:100%}
+.boxes{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+input.box{font:500 20px/1.3 var(--ko);width:5.5em;padding:6px 6px 4px;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px 6px 0 0;outline:none}
+input.box:focus{background:var(--tint);border-bottom-color:var(--pinkd)}
+.w{display:inline-flex;flex-direction:column;align-items:center;position:relative;padding:4px 8px 2px;font:500 20px/1.3 var(--ko)}
+.w.ok::after{content:'';position:absolute;inset:-1px -5px;border:2px solid var(--red);border-radius:50%;opacity:.7;transform:rotate(-4deg)}
+.w.bad .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--mute)}
+.w.bad .t.none{text-decoration:none;font-size:13px}
+.w.bad .fix{font:400 27px/1 'Nanum Pen Script',cursive;color:var(--red)}
+.tag{font:500 13px/1.2 var(--sans);color:var(--red);margin-top:3px}
+.orig{margin:8px 0 0;color:var(--mute);font:15px/1.5 var(--ko)}
+.pfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px dashed var(--line)}
+#fill,.verdict{margin-right:auto;color:var(--mute)}
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.big{font:400 58px/1 'Nanum Pen Script',cursive;color:var(--red);border:3px solid var(--red);border-radius:50%;width:124px;height:124px;flex:none;display:grid;place-items:center;transform:rotate(-7deg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--tint);color:var(--ink);white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button.on{background:var(--ink);color:var(--paper)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpis div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis b{display:block;font:700 clamp(26px,4vw,34px)/1.1 var(--sans);font-variant-numeric:tabular-nums}
+.kpis span{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;margin-bottom:14px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:10px 0}
+.hrow>span{font-weight:500;line-height:1.25}
+.hint{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.track{height:12px;background:color-mix(in srgb,var(--pink) 22%,transparent);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--pinkd);border-radius:6px}
+.hrow b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ko{font-family:var(--ko)}
+.days{display:grid;gap:14px}
+.dayhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--mute)}.status.warn{color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;transition:.25s;pointer-events:none;max-width:90vw;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:16px}.ov.hidden{display:none}
+.ovbox{background:var(--paper);border-radius:14px;padding:18px;width:min(760px,100%);display:grid;gap:10px}
+.ovbox textarea{min-height:280px;font:14px/1.5 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+@media(max-width:760px){.dock{grid-template-columns:1fr}.player-wrap{max-width:340px}html{scroll-padding-top:340px}}
+@media(max-width:600px){.sent{grid-template-columns:1fr}.ts{width:auto;justify-self:start}h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">받</span><div><h1>받아쓰기 練習本</h1><p class="sub">聽一句、寫一句，整篇寫完再一起改</p></div></div>
+  <nav class="tabs">
+    <button data-act="tab" data-tab="practice" class="on">練習</button>
+    <button data-act="tab" data-tab="review">複習 <b id="revCount"></b></button>
+    <button data-act="tab" data-tab="analysis">分析</button>
+    <button data-act="tab" data-tab="daily">每日彙整</button>
+  </nav>
+</header>
+<section id="dock" class="dock hidden" aria-label="播放器">
+  <div class="player-wrap">
+    <div id="yt"></div>
+    <button id="cover" class="cover">畫面已遮住，避免看到字幕<small>點這裡顯示畫面</small></button>
+  </div>
+  <div>
+    <div class="now"><span id="tNow">0:00</span> · 速度 <span id="rate">1×</span> · 第 <span id="curS">1</span> 句</div>
+    <div class="btns">
+      <button id="bPlay">播放／暫停 <kbd>Esc</kbd></button>
+      <button id="bBack">倒退 3 秒 <kbd>⌥/Alt ←</kbd></button>
+      <button id="bFwd">前進 3 秒 <kbd>⌥/Alt →</kbd></button>
+      <button id="bSlow">慢一點 <kbd>⌥/Alt ↓</kbd></button>
+      <button id="bFast">快一點 <kbd>⌥/Alt ↑</kbd></button>
+      <button id="bSent">重播這句 <kbd>⌥/Alt R</kbd></button>
+      <button id="bMark">把現在設為這句開頭 <kbd>⌥/Alt M</kbd></button>
+      <button id="bCover">遮住／顯示畫面</button>
+    </div>
+    <p id="ytMsg" class="msg"></p>
+  </div>
+</section>
+<main>
+  <section id="v-practice" class="view"></section>
+  <section id="v-review" class="view hidden"></section>
+  <section id="v-analysis" class="view hidden"></section>
+  <section id="v-daily" class="view hidden"></section>
+</main>
+<div id="ov" class="ov hidden"><div class="ovbox"><h3 style="margin:0">複製下面的內容</h3><p class="meta" style="margin:0">瀏覽器不讓我直接複製，請按 Ctrl/⌘ + A 全選，再按 Ctrl/⌘ + C 複製，然後貼給 Claude。</p><textarea id="ovT" readonly></textarea><div class="row" style="margin:0"><button class="primary" data-act="ovClose">關閉</button></div></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+{
+/*CORE*/
+const TYPES=['받침','初聲子音','母音','조사','整詞錯','沒寫'];
+const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const JUNG=[...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+const JONG=['',...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+const PARTICLES=new Set('은 는 이 가 을 를 의 에 에서 에게 에게서 께 께서 한테 한테서 와 과 랑 이랑 하고 도 만 로 으로 로서 으로서 로써 으로써 부터 까지 보다 처럼 마다 이나 나 이든 든 이라도 라도 조차 마저 밖에 뿐 요 에는 에서는 에도 에서도 으로는 로는 과는 와는 까지는 부터는 만은 에게는 한테는 이랑은 랑은 도요 은요 는요'.split(' '));
+const norm=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+function splitText(text){
+  const out=[];
+  for(const line of String(text).split(/\n+/))
+    for(const s of line.split(/(?<=[.?!。？！…])\s+/)){const t=s.trim();if(t&&words(t).length)out.push(t)}
+  return out;
+}
+function words(s){return String(s).split(/\s+/).map(norm).filter(Boolean)}
+function videoId(u){
+  u=String(u||'').trim();
+  if(/^[\w-]{11}$/.test(u))return u;
+  const m=u.match(/(?:[?&]v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m?m[1]:null;
+}
+function decompose(ch){const c=ch.charCodeAt(0)-0xAC00;if(c<0||c>11171)return null;return[Math.floor(c/588),Math.floor(c%588/28),c%28]}
+function classify(correct,typed){
+  const c=norm(correct),t=norm(typed);
+  if(c===t)return null;
+  if(!t)return{types:['沒寫'],pairs:[]};
+  const C=[...c],T=[...t];
+  let k=0;while(k<C.length&&k<T.length&&C[k]===T[k])k++;
+  if(k>=1){
+    const cs=C.slice(k).join(''),ts=T.slice(k).join('');
+    if((cs===''||PARTICLES.has(cs))&&(ts===''||PARTICLES.has(ts)))return{types:['조사'],pairs:[{kind:'조사',from:cs||'∅',to:ts||'∅'}]};
+  }
+  if(C.length===T.length){
+    const diff=C.map((x,i)=>i).filter(i=>C[i]!==T[i]);
+    if(diff.length<=Math.max(2,Math.ceil(C.length/2))){
+      const types=new Set(),pairs=[];let ok=true;
+      for(const i of diff){
+        const a=decompose(C[i]),b=decompose(T[i]);
+        if(!a||!b||a.filter((x,j)=>x!==b[j]).length>2){ok=false;break}
+        if(a[0]!==b[0]){types.add('初聲子音');pairs.push({kind:'初聲子音',from:CHO[a[0]],to:CHO[b[0]]})}
+        if(a[1]!==b[1]){types.add('母音');pairs.push({kind:'母音',from:JUNG[a[1]],to:JUNG[b[1]]})}
+        if(a[2]!==b[2]){types.add('받침');pairs.push({kind:'받침',from:JONG[a[2]]||'∅',to:JONG[b[2]]||'∅'})}
+      }
+      if(ok)return{types:TYPES.filter(x=>types.has(x)),pairs};
+    }
+  }
+  return{types:['整詞錯'],pairs:[]};
+}
+function grade(sentences,answers){
+  const items=[];
+  sentences.forEach((s,si)=>words(s).forEach((w,wi)=>{
+    const typed=(answers[si]||[])[wi]||'';const r=classify(w,typed);
+    items.push({si,wi,correct:w,typed:norm(typed),ok:!r,types:r?r.types:[],pairs:r?r.pairs:[]});
+  }));
+  return items;
+}
+/*ENDCORE*/
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='badasseugi-v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const fmtT=t=>t==null||isNaN(t)?'--:--':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const pct=(o,t)=>t?Math.round(o/t*100)+'%':'—';
+const nil=s=>s==='∅'?'（無）':s;
+const pairsText=ps=>(ps||[]).map(p=>`${p.kind} ${nil(p.from)}→${nil(p.to)}`).join('；');
+const HINT={'받침':'收尾子音寫錯、漏寫或多寫','初聲子音':'開頭子音，例如平音／激音／硬音','母音':'例如 ㅐ／ㅔ、ㅓ／ㅗ','조사':'助詞寫錯或漏掉','整詞錯':'聽成別的詞，或字數不同','沒寫':'格子留空'};
+
+const blank=()=>({articles:[],sessions:[],review:{},reviewLog:[],drafts:{},exported:{}});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.articles))return Object.assign(blank(),d)}catch(e){}return blank()}
+let db=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('存檔失敗：這個瀏覽器不能使用本機儲存')}}
+let saveT=null;const saveSoon=()=>{clearTimeout(saveT);saveT=setTimeout(save,400)};
+addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+const art=id=>db.articles.find(a=>a.id===id);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+function setMsg(m){$('#ytMsg').textContent=m||''}
+function removeReview(aid){for(const k of Object.keys(db.review))if(db.review[k].aid===aid)delete db.review[k]}
+function reviewList(){return Object.entries(db.review).map(([k,r])=>({k,...r})).filter(r=>{const a=art(r.aid);return a&&a.sentences[r.si]!=null})}
+function stats(ss){
+  let total=0,ok=0;const typeC={},pairC={},wordC={};TYPES.forEach(t=>typeC[t]=0);
+  for(const s of ss)for(const it of s.items){
+    total++;if(it.ok){ok++;continue}
+    it.types.forEach(t=>typeC[t]++);
+    it.pairs.forEach(p=>{const k=p.kind+'|'+p.from+'|'+p.to;pairC[k]=(pairC[k]||0)+1});
+    const w=wordC[it.correct]||(wordC[it.correct]={n:0,last:''});w.n++;w.last=it.typed;
+  }
+  return{total,ok,typeC,pairC,wordC};
+}
+
+/* ---------- YouTube ---------- */
+let player=null,apiReady=false,ytReady=false,loadedVid=null,pendingVid=null,segEnd=null,rateIdx=2;
+const RATES=[0.5,0.75,1,1.25,1.5];
+const YTERR={2:'網址裡的影片 ID 不正確。',5:'這部影片無法在網頁裡播放。',100:'找不到這部影片，可能被刪除或設為私人。',101:'這部影片的上傳者不允許嵌入播放，請換一部影片。',150:'這部影片的上傳者不允許嵌入播放，請換一部影片。',153:'播放器無法確認網頁來源：請用 GitHub Pages 的網址打開這個工具，不要直接點開檔案。'};
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pendingVid)cue(pendingVid)};
+function cue(vid){
+  pendingVid=vid;
+  if(!apiReady){setMsg(location.protocol==='file:'?YTERR[153]:'播放器載入中…');return}
+  if(!player){
+    player=new YT.Player('yt',{videoId:vid,width:'100%',height:'100%',playerVars:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1},
+      events:{onReady:()=>{ytReady=true;loadedVid=vid;setMsg('');applyRate();if(pendingVid!==loadedVid)cue(pendingVid)},
+              onError:e=>setMsg(YTERR[e.data]||('播放器錯誤（代碼 '+e.data+'）'))}});
+    return;
+  }
+  if(ytReady&&loadedVid!==vid){player.cueVideoById(vid);loadedVid=vid;setMsg('')}
+}
+const cur=()=>ytReady?player.getCurrentTime():0;
+function togglePlay(){if(!ytReady)return;if(player.getPlayerState()===1)player.pauseVideo();else{segEnd=null;player.playVideo()}}
+function seekBy(d){if(ytReady)player.seekTo(Math.max(0,cur()+d),true)}
+function applyRate(){if(ytReady)player.setPlaybackRate(RATES[rateIdx]);$('#rate').textContent=RATES[rateIdx]+'×'}
+function setRate(d){rateIdx=Math.min(RATES.length-1,Math.max(0,rateIdx+d));applyRate();toast('速度 '+RATES[rateIdx]+'×')}
+setInterval(()=>{if(!ytReady)return;const t=cur();$('#tNow').textContent=fmtT(t);
+  if(segEnd!=null&&t>=segEnd-0.05&&player.getPlayerState()===1){player.pauseVideo();segEnd=null}},150);
+
+let ctx={a:null,si:0},lastBox=null;
+function playSentence(){
+  const a=ctx.a;if(!a)return;if(!ytReady){toast('播放器還沒準備好');return}
+  const i=ctx.si;let t=a.times[i];if(i===0&&t==null)t=0;
+  if(t==null){toast('這句還沒有時間點：先播放找到它的開頭，再按「把現在設為這句開頭」');return}
+  segEnd=a.times.slice(i+1).find(x=>x!=null)??null;
+  player.seekTo(Math.max(0,t-0.25),true);player.playVideo();
+}
+function markStart(){
+  if(!ctx.a||!ytReady)return;const t=Math.round(cur()*10)/10;
+  ctx.a.times[ctx.si]=t;save();refreshTs();toast(`第 ${ctx.si+1} 句的開頭設為 ${fmtT(t)}`);
+}
+function autoRecord(si){
+  const a=ctx.a;if(!a||si===0||a.times[si]!=null||!ytReady)return;
+  let prev=0;for(let i=si-1;i>=0;i--)if(a.times[i]!=null){prev=a.times[i];break}
+  const t=cur();if(t>prev+0.8){a.times[si]=Math.round(t*10)/10;save();refreshTs()}
+}
+function refreshTs(){document.querySelectorAll('.ts[data-live]').forEach(b=>{const i=+b.dataset.si,t=ctx.a?.times[i];b.textContent=i===0&&t==null?'0:00':fmtT(t)})}
+function markCur(){document.querySelectorAll('.view:not(.hidden) .sent[data-si]').forEach(li=>li.classList.toggle('cur',+li.dataset.si===ctx.si));$('#curS').textContent=ctx.si+1}
+
+/* ---------- navigation ---------- */
+let tab='practice',ui={mode:'library',id:null,editId:null,sessionId:null};
+let rv={active:false,q:[],i:0,checked:false,res:null,cur:null},range='all';
+function dockOn(){return(tab==='practice'&&(ui.mode==='write'||ui.mode==='result'))||(tab==='review'&&rv.active)}
+function updateDock(){const on=dockOn();$('#dock').classList.toggle('hidden',!on);if(!on&&ytReady&&player.getPlayerState()===1)player.pauseVideo()}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  for(const v of['practice','review','analysis','daily'])$('#v-'+v).classList.toggle('hidden',v!==t);updateDock();render();scrollTo(0,0)}
+function go(mode,extra){Object.assign(ui,{mode},extra||{});updateDock();render();scrollTo(0,0)}
+function render(){
+  const n=reviewList().length;$('#revCount').textContent=n||'';
+  if(tab==='practice')renderPractice($('#v-practice'));
+  else if(tab==='review')renderReview($('#v-review'));
+  else if(tab==='analysis')renderAnalysis($('#v-analysis'));
+  else renderDaily($('#v-daily'));
+}
+
+/* ---------- practice ---------- */
+function renderPractice(v){
+  if(ui.mode==='edit')return renderEdit(v);
+  if(ui.mode==='write')return renderWrite(v);
+  if(ui.mode==='result')return renderResult(v);
+  const cards=db.articles.slice().reverse().map(a=>{
+    const ws=a.sentences.reduce((n,s)=>n+words(s).length,0);
+    const tk=a.times.filter((t,i)=>i===0||t!=null).length;
+    const last=db.sessions.filter(s=>s.articleId===a.id).pop();
+    const dn=(db.drafts[a.id]||[]).flat().filter(x=>norm(x)).length;
+    return`<article class="card"><h3>${esc(a.title)}</h3>
+      <p class="meta">${a.sentences.length} 句 · ${ws} 詞 · 已記錄 ${tk}/${a.sentences.length} 句的時間點</p>
+      <p class="meta">${last?`上次練習 ${esc(last.date)}，正確率 ${pct(last.items.filter(i=>i.ok).length,last.items.length)}`:'還沒練習過'}</p>
+      <div class="row"><button class="primary" data-act="write" data-id="${esc(a.id)}">${dn?`繼續寫（已寫 ${dn} 詞）`:'開始聽寫'}</button>
+      <button data-act="edit" data-id="${esc(a.id)}">編輯</button><button class="ghost" data-act="del" data-id="${esc(a.id)}">刪除</button></div></article>`}).join('');
+  v.innerHTML=`<div class="vhead"><div><h2>文章</h2><p class="meta">貼上 YouTube 網址和正確文本，就能開始聽寫。</p></div><button class="primary" data-act="new">＋ 新增文章</button></div>
+  ${db.articles.length?`<div class="cards">${cards}</div>`:`<div class="empty"><h3 style="margin:0">還沒有文章</h3><ol>
+    <li>按「新增文章」，貼上 YouTube 網址和這段影片的正確韓文文本。</li>
+    <li>工具會依句子切開，每個詞一個格子。聽一句、寫一句，空白鍵跳下一格。</li>
+    <li>整篇寫完按「送出批改」，錯的句子會自動進複習清單。</li></ol></div>`}
+  <details class="backup"><summary>備份與還原</summary><p class="meta">所有紀錄只存在這台電腦的這個瀏覽器裡。換電腦或清除瀏覽器資料前，請先匯出備份檔。</p>
+  <div class="row"><button data-act="export">匯出備份檔</button><label class="btn">匯入備份檔<input type="file" id="importF" accept=".json,application/json" hidden></label></div></details>`;
+  $('#importF').onchange=e=>importBackup(e.target.files[0]);
+}
+function renderEdit(v){
+  const a=ui.editId?art(ui.editId):null;
+  v.innerHTML=`<div class="vhead"><h2>${a?'編輯文章':'新增文章'}</h2></div>
+  <form id="fA" class="form" novalidate>
+    <label>標題<input id="fT" value="${esc(a?.title||'')}" placeholder="例如：KBS 뉴스 11/28"></label>
+    <label>YouTube 網址<input id="fU" value="${esc(a?.url||'')}" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <label>正確文本<textarea id="fX" rows="12" placeholder="貼上整篇韓文。會依句號、問號、驚嘆號和換行切成句子；想自己決定怎麼切，就每句換一行。">${esc(a?.text||'')}</textarea></label>
+    <div id="fP" class="prev"></div><p id="fE" class="err"></p>
+    <div class="row"><button class="primary" type="submit">儲存</button><button type="button" data-act="lib">取消</button></div>
+  </form>`;
+  const upd=()=>{const ss=splitText($('#fX').value);const n=ss.reduce((m,s)=>m+words(s).length,0);
+    const changed=a&&($('#fX').value!==a.text||videoId($('#fU').value)!==a.vid);
+    $('#fP').innerHTML=ss.length?`<b>會切成 ${ss.length} 句、${n} 個詞</b>${changed?'<p class="err" style="margin:4px 0">改了文本或影片，這篇的時間點和未完成的草稿會清除。</p>':''}<ol>${ss.slice(0,4).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${ss.length>4?`<p class="meta">……還有 ${ss.length-4} 句</p>`:''}`:'<span class="meta">貼上文本後，這裡會顯示切句的結果。</span>'};
+  $('#fX').oninput=upd;$('#fU').oninput=upd;upd();
+  $('#fA').onsubmit=e=>{e.preventDefault();
+    const t=$('#fT').value.trim(),u=$('#fU').value.trim(),x=$('#fX').value,vid=videoId(u),ss=splitText(x);
+    if(!t)return $('#fE').textContent='請輸入標題。';
+    if(!vid)return $('#fE').textContent='看不出這是 YouTube 網址，請貼上影片頁面的完整網址。';
+    if(!ss.length)return $('#fE').textContent='請貼上韓文文本。';
+    if(a){const changed=a.text!==x||a.vid!==vid;Object.assign(a,{title:t,url:u,vid,text:x});
+      if(changed){a.sentences=ss;a.times=ss.map(()=>null);delete db.drafts[a.id];removeReview(a.id)}}
+    else db.articles.push({id:uid(),title:t,url:u,vid,text:x,sentences:ss,times:ss.map(()=>null),created:Date.now()});
+    save();go('library');toast('已儲存');
+  };
+  $('#fT').focus();
+}
+function boxHTML(si,wi,val){return`<input class="box" data-si="${si}" data-wi="${wi}" value="${esc(val||'')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="ko" aria-label="第 ${si+1} 句第 ${wi+1} 個詞">`}
+function renderWrite(v){
+  const a=art(ui.id);if(!a)return go('library');
+  ctx.a=a;if(ctx.si>=a.sentences.length)ctx.si=0;cue(a.vid);
+  const d=db.drafts[a.id]||[];const total=a.sentences.reduce((n,s)=>n+words(s).length,0);
+  v.innerHTML=`<div class="paper"><div class="phead"><div><h2>${esc(a.title)}</h2><p class="meta">${a.sentences.length} 句 · ${total} 詞 · 一個格子一個詞，打完按空白鍵跳下一格，Enter 跳到下一句</p></div><button data-act="lib">回文章列表</button></div>
+  <ol class="sents">${a.sentences.map((s,si)=>`<li class="sent" data-si="${si}"><button class="ts" data-live data-act="seg" data-si="${si}" title="播放這句"></button><div class="boxes">${words(s).map((w,wi)=>boxHTML(si,wi,d[si]?.[wi])).join('')}</div></li>`).join('')}</ol>
+  <div class="pfoot"><span id="fill"></span><button id="submitB" class="primary" data-act="submit">送出批改</button></div></div>`;
+  v.querySelectorAll('input.box').forEach(grow);refreshTs();updateFill();markCur();
+  const first=[...v.querySelectorAll('input.box')].find(b=>!b.value)||v.querySelector('input.box');
+  setTimeout(()=>first&&first.focus({preventScroll:false}),0);
+}
+function grow(el){el.style.width=Math.max(5.5,[...el.value].length*1.08+1.4)+'em'}
+function updateFill(){const f=$('#fill');if(!f)return;const bs=[...document.querySelectorAll('#v-practice input.box')];f.textContent=`已寫 ${bs.filter(b=>norm(b.value)).length} / ${bs.length} 詞`}
+function draftSet(el){
+  if(tab!=='practice'||ui.mode!=='write'||!ctx.a)return;
+  const d=db.drafts[ctx.a.id]||(db.drafts[ctx.a.id]=[]);const si=+el.dataset.si,wi=+el.dataset.wi;
+  (d[si]||(d[si]=[]))[wi]=el.value;saveSoon();updateFill();
+}
+function sib(el,dir){const all=[...el.closest('.view').querySelectorAll('input.box')];return all[all.indexOf(el)+dir]||null}
+function boxInput(el){
+  if(/\s/.test(el.value)){
+    const parts=el.value.split(/\s+/),first=parts.shift(),rest=parts.join(' ').trim();
+    el.value=first;const nx=sib(el,1);
+    if(nx){if(rest){nx.value=rest+nx.value;draftSet(nx)}nx.focus();nx.setSelectionRange(rest.length,rest.length);grow(nx)}
+  }
+  grow(el);draftSet(el);
+}
+function submit(){
+  const a=ctx.a;if(!a)return;
+  const ans=[];document.querySelectorAll('#v-practice input.box').forEach(b=>{(ans[+b.dataset.si]||(ans[+b.dataset.si]=[]))[+b.dataset.wi]=b.value});
+  const empty=ans.flat().filter(x=>!norm(x)).length;
+  if(empty&&!confirm(`還有 ${empty} 格沒寫，要直接送出批改嗎？`))return;
+  const items=grade(a.sentences,ans);
+  const s={id:uid(),articleId:a.id,title:a.title,date:today(),at:Date.now(),sents:a.sentences.slice(),items};
+  db.sessions.push(s);
+  new Set(items.filter(i=>!i.ok).map(i=>i.si)).forEach(si=>{const k=a.id+':'+si;
+    const r=db.review[k]||{aid:a.id,si,streak:0,wrong:0,added:Date.now()};r.wrong++;r.streak=0;db.review[k]=r});
+  delete db.drafts[a.id];save();if(ytReady)player.pauseVideo();
+  go('result',{sessionId:s.id});
+}
+const wordHTML=it=>it.ok?`<span class="w ok"><span class="t">${esc(it.correct)}</span></span>`:
+  `<span class="w bad" title="${esc(pairsText(it.pairs))}"><span class="fix">${esc(it.correct)}</span>${it.typed?`<span class="t">${esc(it.typed)}</span>`:'<span class="t none">（空）</span>'}<span class="tag">${esc(it.types.join('·'))}</span></span>`;
+function chips(st){const c=TYPES.filter(x=>st.typeC[x]).map(x=>`<span class="chip">${x} ${st.typeC[x]}</span>`).join('');return c||'<span class="chip">全對！</span>'}
+function renderResult(v){
+  const s=db.sessions.find(x=>x.id===ui.sessionId);if(!s)return go('library');
+  const a=art(s.articleId);if(a){ctx.a=a;cue(a.vid)}
+  const o=s.items.filter(i=>i.ok).length,st=stats([s]);const by=[];s.items.forEach(it=>(by[it.si]||(by[it.si]=[])).push(it));
+  v.innerHTML=`<div class="paper"><div class="score"><div class="big">${pct(o,s.items.length)}</div><div><h2>${esc(s.title)}</h2><p class="meta">${o} / ${s.items.length} 詞正確 · ${esc(s.date)}　滑鼠移到錯的詞上，可以看到哪個音寫錯</p><div class="chips">${chips(st)}</div></div></div>
+  <ol class="sents">${s.sents.map((sent,si)=>`<li class="sent" data-si="${si}">${a?`<button class="ts" data-act="seg" data-si="${si}" title="播放這句">▶</button>`:'<span></span>'}<div><div class="boxes">${(by[si]||[]).map(wordHTML).join('')}</div><p class="orig">${esc(sent)}</p></div></li>`).join('')}</ol>
+  <div class="pfoot"><button data-act="lib">回文章列表</button>${a?`<button data-act="again" data-id="${esc(a.id)}">再寫一次</button>`:''}<button data-act="tab" data-tab="daily">看今日彙整</button><button class="primary" data-act="tab" data-tab="review">去複習錯的句子</button></div></div>`;
+}
+
+/* ---------- review ---------- */
+function renderReview(v){
+  if(!rv.active){
+    const list=reviewList().sort((a,b)=>a.added-b.added);
+    v.innerHTML=`<div class="vhead"><div><h2>複習</h2><p class="meta">寫錯過的句子會出現在這裡。同一句連續答對 2 次，就會移出清單。</p></div>${list.length?`<button class="primary" data-act="rvStart">開始複習 ${list.length} 句</button>`:''}</div>
+    ${list.length?`<div class="panel scroll"><table><thead><tr><th>文章</th><th>句子</th><th>錯過</th><th>連續答對</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(art(r.aid).title)}</td><td>第 ${r.si+1} 句</td><td class="n">${r.wrong} 次</td><td class="n">${r.streak} / 2</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有要複習的句子。聽寫送出批改後，錯的句子會自動加進來。</div>'}`;
+    return;
+  }
+  const k=rv.q[rv.i];const r=db.review[k]||rv.cur;const a=r&&art(r.aid);
+  if(!a||a.sentences[r.si]==null){rvNext();return}
+  rv.cur=r;ctx.a=a;ctx.si=r.si;cue(a.vid);$('#curS').textContent=r.si+1;
+  const known=r.si===0||a.times[r.si]!=null;
+  v.innerHTML=`<div class="paper"><div class="phead"><div><h2>複習 ${rv.i+1} / ${rv.q.length}</h2><p class="meta">${esc(a.title)} · 第 ${r.si+1} 句 · 連續答對 ${r.streak} / 2 次</p></div><button data-act="rvEnd">結束複習</button></div>
+  <div class="sent cur" style="grid-template-columns:1fr">${rv.checked?`<div><div class="boxes">${rv.res.map(wordHTML).join('')}</div><p class="orig">${esc(a.sentences[r.si])}</p></div>`:`<div class="boxes">${words(a.sentences[r.si]).map((w,wi)=>boxHTML(r.si,wi,'')).join('')}</div>`}</div>
+  <p class="meta">${known?'按「重播這句」或 ⌥/Alt + R 播放這一句，寫完按 Enter 檢查。':'這句還沒有時間點：用播放和倒退找到句子開頭，再按「把現在設為這句開頭」，下次就能直接重播。'}</p>
+  <div class="pfoot">${rv.checked?`<span class="verdict">${rv.allOk?(db.review[k]?'全對！再對一次就會移出清單':'全對！這句已經移出複習清單'):'還有錯，之後會再出現'}</span><button id="rvNextB" class="primary" data-act="rvNext">${rv.i+1<rv.q.length?'下一句':'完成複習'}</button>`:
+  `<button data-act="seg" data-si="${r.si}">重播這句</button><button class="primary" data-act="rvCheck">檢查答案</button>`}</div></div>`;
+  setTimeout(()=>{const f=rv.checked?$('#rvNextB'):v.querySelector('input.box');f&&f.focus()},0);
+}
+function rvStart(){rv={active:true,q:reviewList().sort((a,b)=>a.added-b.added).map(r=>r.k),i:0,checked:false,res:null,cur:null};updateDock();render()}
+function rvCheck(){
+  if(!rv.active||rv.checked)return;const k=rv.q[rv.i],r=db.review[k],a=art(r.aid);
+  const bs=[...document.querySelectorAll('#v-review input.box')];
+  rv.res=words(a.sentences[r.si]).map((w,wi)=>{const typed=bs[wi]?.value||'',c=classify(w,typed);return{si:r.si,wi,correct:w,typed:norm(typed),ok:!c,types:c?c.types:[],pairs:c?c.pairs:[]}});
+  rv.allOk=rv.res.every(x=>x.ok);
+  if(rv.allOk)r.streak++;else{r.streak=0;r.wrong++}
+  db.reviewLog.push({date:today(),k,aid:r.aid,ok:rv.allOk});
+  rv.cur={...r};if(r.streak>=2)delete db.review[k];
+  save();rv.checked=true;render();
+}
+function rvNext(){rv.i++;rv.checked=false;rv.cur=null;if(rv.i>=rv.q.length){rv.active=false;toast('這輪複習完成了')}updateDock();render()}
+
+/* ---------- analysis ---------- */
+function bars(rows,max){return rows.map(([label,n,hint,txt])=>`<div class="hrow"><span>${label}${hint?`<span class="hint">${hint}</span>`:''}</span><div class="track"><i style="width:${max?n/max*100:0}%"></i></div><b>${txt??n}</b></div>`).join('')}
+function renderAnalysis(v){
+  const cut=range==='all'?'':daysAgo(range==='7'?6:29);
+  const ss=db.sessions.filter(s=>s.date>=cut);const st=stats(ss);
+  const head=`<div class="vhead"><div><h2>錯誤分析</h2><p class="meta">看看自己最常在哪裡出錯。</p></div><div class="seg">${[['all','全部'],['30','近 30 天'],['7','近 7 天']].map(([k,l])=>`<button data-act="range" data-r="${k}" class="${range===k?'on':''}">${l}</button>`).join('')}</div></div>`;
+  if(!ss.length){v.innerHTML=head+'<div class="empty">這段期間還沒有聽寫紀錄。</div>';return}
+  const maxT=Math.max(...TYPES.map(t=>st.typeC[t]));
+  const pairs=Object.entries(st.pairC).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const top=Object.entries(st.wordC).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
+  const days={};ss.forEach(s=>{const d=days[s.date]||(days[s.date]={o:0,t:0});s.items.forEach(i=>{d.t++;if(i.ok)d.o++})});
+  const dk=Object.keys(days).sort().slice(-14);
+  v.innerHTML=head+`<div class="kpis"><div><b>${pct(st.ok,st.total)}</b><span>正確率</span></div><div><b>${ss.length}</b><span>聽寫次數</span></div><div><b>${st.total}</b><span>寫過的詞</span></div><div><b>${reviewList().length}</b><span>待複習的句子</span></div></div>
+  <div class="grid2"><div class="panel"><h3>錯誤類型</h3>${bars(TYPES.map(t=>[t,st.typeC[t],HINT[t]]),maxT)}<p class="note">錯誤類型是程式自動判斷的，偶爾會分錯，例如名詞最後一個字剛好長得像조사。</p></div>
+  <div class="panel"><h3>最常搞混的音</h3>${pairs.length?`<table><thead><tr><th>類型</th><th>正確 → 你寫的</th><th style="text-align:right">次數</th></tr></thead><tbody>${pairs.map(([k,n])=>{const[kind,f,t]=k.split('|');return`<tr><td>${esc(kind)}</td><td class="ko"><b>${esc(nil(f))}</b> → ${esc(nil(t))}</td><td class="n">${n}</td></tr>`}).join('')}</tbody></table>`:'<p class="meta">還沒有子音、母音、받침或조사的錯誤。</p>'}</div></div>
+  <div class="grid2"><div class="panel"><h3>最常錯的詞</h3>${top.length?`<div class="scroll"><table><thead><tr><th>正確</th><th>最近一次寫成</th><th style="text-align:right">錯幾次</th></tr></thead><tbody>${top.map(([w,x])=>`<tr><td class="ko">${esc(w)}</td><td class="ko">${x.last?esc(x.last):'（沒寫）'}</td><td class="n">${x.n}</td></tr>`).join('')}</tbody></table></div>`:'<p class="meta">全部都寫對了！</p>'}</div>
+  <div class="panel"><h3>每天的正確率</h3>${bars(dk.map(d=>[d.slice(5).replace('-','/'),days[d].o/days[d].t*100,`${days[d].t} 詞`,pct(days[d].o,days[d].t)]),100)}</div></div>`;
+}
+
+/* ---------- daily ---------- */
+function dayData(date){
+  const ss=db.sessions.filter(s=>s.date===date),rl=db.reviewLog.filter(r=>r.date===date);
+  const errs=[];ss.forEach(s=>s.items.forEach(it=>{if(!it.ok)errs.push({s,it})}));
+  return{ss,rl,st:stats(ss),errs};
+}
+function dayText(date){
+  const{ss,rl,st,errs}=dayData(date);
+  const L=[`받아쓰기結果｜${date}`,'來源：받아쓰기'];
+  if(ss.length){
+    L.push('練習：'+ss.map(s=>{const o=s.items.filter(i=>i.ok).length;return`${s.title}（${o}/${s.items.length} 詞，${pct(o,s.items.length)}）`}).join('；'));
+    L.push(`當日正確率：${pct(st.ok,st.total)}（${st.ok}/${st.total} 詞）`);
+    L.push('錯誤類型統計：'+TYPES.map(t=>`${t} ${st.typeC[t]}`).join('、'));
+  }
+  if(rl.length)L.push(`複習：${rl.length} 句，全對 ${rl.filter(r=>r.ok).length} 句`);
+  if(errs.length){
+    L.push('','錯題（Tab 分隔）',['日期','來源','文章','正確詞','我寫的','錯誤類型','細節','句子'].join('\t'));
+    errs.forEach(({s,it})=>L.push([date,'받아쓰기',s.title,it.correct,it.typed||'（沒寫）',it.types.join('、'),pairsText(it.pairs),s.sents[it.si]||''].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')));
+  }
+  return L.join('\n');
+}
+function renderDaily(v){
+  const dates=[...new Set([...db.sessions.map(s=>s.date),...db.reviewLog.map(r=>r.date)])].sort().reverse();
+  const head=`<div class="vhead"><div><h2>每日彙整</h2><p class="meta">每天練了什麼、錯在哪裡。按「複製給 Claude」，貼到對話裡，Claude 就會幫你匯入 Notion。</p></div></div>`;
+  if(!dates.length){v.innerHTML=head+'<div class="empty">還沒有任何紀錄。</div>';return}
+  v.innerHTML=head+`<div class="days">${dates.map(date=>{
+    const{ss,rl,st,errs}=dayData(date);const ex=db.exported[date];
+    const status=!ex?'':(ex.n===ss.length&&ex.r===rl.length?'<span class="status">已複製給 Claude</span>':'<span class="status warn">有新紀錄還沒複製</span>');
+    return`<article class="panel"><div class="dayhead"><div><h3 style="margin:0">${esc(date)}${date===today()?'（今天）':''}</h3>
+      <p class="meta">${ss.length?`聽寫 ${ss.length} 次 · ${st.total} 詞 · 正確率 ${pct(st.ok,st.total)}`:'沒有聽寫'}${rl.length?` · 複習 ${rl.length} 句，全對 ${rl.filter(r=>r.ok).length} 句`:''}</p></div>
+      <div class="row" style="margin:0;align-items:center">${status}<button class="primary" data-act="copyDay" data-d="${esc(date)}">複製給 Claude（匯入 Notion）</button></div></div>
+      ${ss.length?`<p class="meta" style="margin-top:8px">${ss.map(s=>`${esc(s.title)}（${pct(s.items.filter(i=>i.ok).length,s.items.length)}）`).join('、')}</p><div class="chips">${chips(st)}</div>`:''}
+      ${errs.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:500">錯題 ${errs.length} 個</summary><div class="scroll"><table style="margin-top:8px"><thead><tr><th>正確</th><th>我寫的</th><th>類型</th><th>細節</th><th>文章</th></tr></thead><tbody>${errs.map(({s,it})=>`<tr><td class="ko">${esc(it.correct)}</td><td class="ko">${it.typed?esc(it.typed):'（沒寫）'}</td><td>${esc(it.types.join('、'))}</td><td class="ko">${esc(pairsText(it.pairs))}</td><td>${esc(s.title)}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+    </article>`}).join('')}</div>`;
+}
+async function copyDay(date){
+  const text=dayText(date),{ss,rl}=dayData(date);
+  try{await navigator.clipboard.writeText(text);toast('已複製，貼給 Claude 就能匯入 Notion')}
+  catch(e){$('#ovT').value=text;$('#ov').classList.remove('hidden');$('#ovT').focus();$('#ovT').select()}
+  db.exported[date]={at:Date.now(),n:ss.length,r:rl.length};save();render();
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const u=URL.createObjectURL(b);
+  const l=document.createElement('a');l.href=u;l.download=`badasseugi-backup-${today()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function importBackup(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.articles))throw 0;
+    if(!confirm('匯入會取代這個瀏覽器裡現在的所有資料，確定嗎？'))return;
+    db=Object.assign(blank(),d);save();render();toast('已匯入備份')}catch(e){toast('這不是正確的備份檔')}};
+  r.readAsText(f);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id;
+  switch(b.dataset.act){
+    case'tab':show(b.dataset.tab);break;
+    case'new':go('edit',{editId:null});break;
+    case'edit':go('edit',{editId:id});break;
+    case'lib':go('library');break;
+    case'write':ctx.si=0;go('write',{id});break;
+    case'again':delete db.drafts[id];save();ctx.si=0;go('write',{id});break;
+    case'del':if(confirm('確定要刪除這篇文章嗎？練習紀錄會保留，複習清單裡這篇的句子會移除。')){db.articles=db.articles.filter(a=>a.id!==id);delete db.drafts[id];removeReview(id);save();render()}break;
+    case'seg':ctx.si=+b.dataset.si;markCur();playSentence();break;
+    case'submit':submit();break;
+    case'rvStart':rvStart();break;
+    case'rvCheck':rvCheck();break;
+    case'rvNext':rvNext();break;
+    case'rvEnd':rv.active=false;updateDock();render();break;
+    case'range':range=b.dataset.r;render();break;
+    case'copyDay':copyDay(b.dataset.d);break;
+    case'export':exportBackup();break;
+    case'ovClose':$('#ov').classList.add('hidden');break;
+  }
+});
+const keepFocus=el=>el.addEventListener('mousedown',e=>e.preventDefault());
+document.querySelectorAll('.btns button, .ts').forEach(keepFocus);
+document.addEventListener('mousedown',e=>{if(e.target.closest('.ts,[data-act="seg"]'))e.preventDefault()});
+$('#bPlay').onclick=togglePlay;$('#bBack').onclick=()=>seekBy(-3);$('#bFwd').onclick=()=>seekBy(3);
+$('#bSlow').onclick=()=>setRate(-1);$('#bFast').onclick=()=>setRate(1);$('#bSent').onclick=playSentence;$('#bMark').onclick=markStart;
+const toggleCover=()=>$('#cover').classList.toggle('off');$('#cover').onclick=toggleCover;$('#bCover').onclick=toggleCover;
+document.addEventListener('keydown',e=>{
+  if($('#dock').classList.contains('hidden'))return;
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();togglePlay();return}
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+    const m={ArrowLeft:()=>seekBy(-3),ArrowRight:()=>seekBy(3),ArrowUp:()=>setRate(1),ArrowDown:()=>setRate(-1),KeyR:playSentence,KeyM:markStart}[e.code];
+    if(m){e.preventDefault();m()}
+  }
+});
+const main=document.querySelector('main');
+main.addEventListener('compositionstart',e=>{if(e.target.matches('input.box'))e.target._comp=true});
+main.addEventListener('compositionend',e=>{const el=e.target;if(!el.matches('input.box'))return;el._comp=false;boxInput(el)});
+main.addEventListener('input',e=>{const el=e.target;if(!el.matches('input.box'))return;if(e.isComposing||el._comp){grow(el);draftSet(el);return}boxInput(el)});
+main.addEventListener('focusin',e=>{const el=e.target;if(!el.matches('input.box'))return;lastBox=el;
+  if(tab==='practice'&&ui.mode==='write'){const si=+el.dataset.si;if(si!==ctx.si||!document.querySelector('#v-practice .sent.cur')){ctx.si=si;markCur();autoRecord(si)}}});
+main.addEventListener('keydown',e=>{
+  const el=e.target;if(!el.matches('input.box'))return;
+  if(e.key==='Backspace'&&!el.value&&!e.isComposing){const p=sib(el,-1);if(p){e.preventDefault();p.focus();p.setSelectionRange(p.value.length,p.value.length)}}
+  else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();
+    if(tab==='review'){rvCheck();return}
+    const nx=document.querySelector(`#v-practice input.box[data-si="${+el.dataset.si+1}"]`);if(nx)nx.focus();else $('#submitB')?.focus()}
+});
+addEventListener('beforeunload',save);
+
+render();
+if(location.protocol==='file:')setMsg(YTERR[153]);
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>setMsg('YouTube 播放器載入失敗，請確認網路連線。');document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
